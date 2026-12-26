@@ -117,7 +117,7 @@ DsModel::~DsModel() {
     if (experts_fd_ >= 0) platform::close_fd(experts_fd_);
 }
 
-bool DsModel::load(core::LoadPlan& plan, bool ple_ram, std::string& err) {
+bool DsModel::load(core::LoadPlan& plan, bool ple_ram, int64_t ple_row_cache, std::string& err) {
     // dense tensors to the device; the token embedding and the Engram table stay in the file
     uint64_t total = 0;
     const int dense_file = plan.file_fd(embd_fd_);
@@ -164,7 +164,7 @@ bool DsModel::load(core::LoadPlan& plan, bool ple_ram, std::string& err) {
             if (!engram_ram_.open(e.path, e.file_offset, e.rows * (uint64_t) e.row_bytes, core::RamTable::kNgramPart, plan, err) ||
                 !engram_->open_ram(engram_ram_.data(), e.rows, err, e.row_bytes))
                 return false;
-        } else if (!engram_->open(e.path, e.file_offset, e.rows, 256, 1 << 20, err, e.row_bytes)) {
+        } else if (!engram_->open(e.path, e.file_offset, e.rows, 256, (uint64_t) ple_row_cache, err, e.row_bytes)) {
             return false;
         }
     }
@@ -683,6 +683,7 @@ model::Result DsModel::plan(const model::LoadRequest& req, core::LoadPlan& reads
     if (req.paths.empty()) return {model::Status::Error, "deepseek41: no model path"};
     if (!req.ple_io.empty() && req.ple_io != "direct" && req.ple_io != "ram")
         return {model::Status::Error, "deepseek41: --ple-io " + req.ple_io + ": direct or ram"};
+    if (req.ple_row_cache < 0) return {model::Status::Error, "deepseek41: --ple-row-cache " + std::to_string(req.ple_row_cache) + ": a count of rows"};
     std::string err;
     if (!open_pack(req.paths.front(), pack_, err)) return {model::Status::Error, "deepseek41: " + err};
     path_ = req.paths.front();
@@ -759,7 +760,7 @@ model::Result DsModel::plan(const model::LoadRequest& req, core::LoadPlan& reads
     const bool split_ok = split_open(req.gpus, err);
     req_ = nullptr;   // the request is the caller's: only the hooks above read it, through this pointer
     if (!split_ok) return {model::Status::Error, "deepseek41: " + err};
-    if (!load(reads, req.ple_io == "ram", err)) return {model::Status::Error, "deepseek41: " + err};
+    if (!load(reads, req.ple_io == "ram", req.ple_row_cache, err)) return {model::Status::Error, "deepseek41: " + err};
     if (!resolve_context(req.max_context, err)) return {model::Status::Error, err};
     // the first session (the drafter takes its memory with it), then the KV pool and the expert tier, sized from what it
     // leaves, opened by the first session; what those share queues its reads in the start's plan. The slots beside it are

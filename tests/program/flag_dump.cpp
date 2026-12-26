@@ -59,7 +59,7 @@ void dump_common(const CommonOptions& o) {
     put("temperature", o.temperature); put("native_shards", o.native_shards); put("pool_workers", o.pool_workers);
     put("pool_affinity", o.pool_affinity); put("resident_budget", o.resident_budget); put("expert_cache", o.expert_cache);
     put("peer_reserve_mib", o.peer_reserve_mib); put("no_prompt_skip", o.no_prompt_skip); put("kv", o.kv);
-    put("kv_resident", o.kv_resident); put("ple_io", o.ple_io); put("diag_rows", o.diag_rows);
+    put("kv_resident", o.kv_resident); put("ple_io", o.ple_io); put("ple_row_cache", o.ple_row_cache); put("diag_rows", o.diag_rows);
     put("diag_gpu_cut", o.diag_gpu_cut); put("expert_profile", o.expert_profile); put("vram_reserve_mib", o.vram_reserve_mib);
     put("vram_reserve_given", o.vram_reserve_given); put("grammar", o.grammar); put("script_filter", o.script_filter);
     put("more_samplers", o.more_samplers); put("kv_floor", o.kv_floor); put("batch", o.batch);
@@ -97,7 +97,7 @@ void dump_common(const CommonOptions& o) {
 #if BASALT_MODEL_QWEN4EXP
 void dump_qwen4exp(const basalt::models::qwen4exp::Options& o) {
     put("qwen4exp.native_dense", o.native_dense); put("qwen4exp.hc_bf16", o.hc_bf16); put("qwen4exp.window_rows", o.window_rows);
-    put("qwen4exp.window_graph_bytes", o.window_graph_bytes); put("qwen4exp.first_request_bytes", o.first_request_bytes); put("qwen4exp.ple_row_cache", o.ple_row_cache);
+    put("qwen4exp.window_graph_bytes", o.window_graph_bytes); put("qwen4exp.first_request_bytes", o.first_request_bytes);
     put("qwen4exp.ple_inflight", o.ple_inflight); put("qwen4exp.ple_delay_us", o.ple_delay_us); put("qwen4exp.dump_residual", o.dump_residual);
     put("qwen4exp.dump_mixed", o.dump_mixed); put("qwen4exp.dump_routing", o.dump_routing); put("qwen4exp.no_capture", o.no_capture);
     put("qwen4exp.no_pool", o.no_pool); put("qwen4exp.stage_timing", o.stage_timing); put("qwen4exp.graph_only", o.graph_only);

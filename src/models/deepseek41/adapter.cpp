@@ -101,6 +101,10 @@ public:
             basalt::log::error("basalt deepseek41", "--ple-io %s: direct (the default) or ram", o.ple_io.c_str());
             return 2;
         }
+        if (o.ple_row_cache < 0) {
+            basalt::log::error("basalt deepseek41", "--ple-row-cache %lld: a count of rows (0 = off)", (long long) o.ple_row_cache);
+            return 2;
+        }
         if (o.draft_experts < 0 || o.draft_experts > 128 || o.draft_experts % 32 != 0) {
             basalt::log::error("basalt deepseek41", "--draft-experts %d: 32, 64, 96 or 128, or 0 for all", o.draft_experts);
             return 2;
